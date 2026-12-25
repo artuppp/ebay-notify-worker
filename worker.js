@@ -2,13 +2,11 @@
  * eBay Marketplace Account Deletion — endpoint de verificación
  * Cloudflare Worker gratuito. URL: https://ebay-notify.TU-SUBDOMINIO.workers.dev
  *
- * Configura el token como SECRETO en el Worker (Settings → Variables and Secrets):
- *   Nombre: VERIFY_TOKEN
- *   Valor:  <tu verification token de 64 caracteres>
- * (El worker lo lee con env.VERIFY_TOKEN; si no existe, usa el de abajo como fallback.)
+ * Variables/Secrets requeridos (Settings → Variables and Secrets del Worker):
+ *   VERIFY_TOKEN     (secret)   — tu verification token de 64 caracteres
+ *   PUBLIC_ENDPOINT  (plain)    — la URL EXACTA guardada en eBay, SIN barra final
+ *                                  (p. ej. https://ebay-notify.tu-subdominio.workers.dev)
  */
-
-const FALLBACK_TOKEN = "***"; // <- cámbialo por tu token de 64 chars si no usas secreto
 
 export default {
   async fetch(request) {
@@ -16,7 +14,8 @@ export default {
     const code = url.searchParams.get("challenge_code");
 
     // El endpoint EXACTO tal y como se guarda en eBay (SIN barra final)
-    const ENDPOINT = "https://ebay-notify.TU-SUBDOMINIO.workers.dev";
+    // Se lee de env.PUBLIC_ENDPOINT (variable en wrangler.toml o dashboard)
+    const ENDPOINT = env.PUBLIC_ENDPOINT || new URL(request.url).origin;
 
     // Si no hay challenge_code, respuesta de vida (para probar manualmente)
     if (!code) {
@@ -25,8 +24,14 @@ export default {
       });
     }
 
-    // Token: usa el secreto VERIFY_TOKEN si existe, si no el fallback
-    const token = (typeof env !== "undefined" && env.VERIFY_TOKEN) || FALLBACK_TOKEN;
+    // Token SIEMPRE desde env (secret de Cloudflare o variable de entorno en wrangler.toml)
+    const token = env.VERIFY_TOKEN;
+    if (!token) {
+      return new Response(JSON.stringify({ error: "VERIFY_TOKEN no configurado" }), {
+        status: 500,
+        headers: { "content-type": "application/json" },
+      });
+    }
 
     // sha256(challengeCode + verificationToken + endpoint) — orden exacto que exige eBay
     const data = new TextEncoder().encode(code + token + ENDPOINT);

@@ -2,6 +2,10 @@ name = "ebay-notify"
 main = "worker.js"
 compatibility_date = "2026-12-25"
 
-# El verification token se configura como SECRETO (no subir a git):
+# Variables públicas (edita el valor de PUBLIC_ENDPOINT con tu URL del Worker)
+[vars]
+PUBLIC_ENDPOINT = "https://ebay-notify.TU-SUBDOMINIO.workers.dev"
+
+# Secretos (NO subir a git; configurar con wrangler CLI o dashboard):
 #   wrangler secret put VERIFY_TOKEN
-# o en el dashboard: Workers & Pages → ebay-notify → Settings → Variables and Secrets
+# o dashboard: Workers & Pages → ebay-notify → Settings → Variables and Secrets → VERIFY_TOKEN

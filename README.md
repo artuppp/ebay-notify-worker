@@ -16,10 +16,10 @@ con `Content-Type: application/json`. El hash se calcula en el orden exacto: `ch
 
 1. [dash.cloudflare.com](https://dash.cloudflare.com) → **Workers & Pages** → **Create** → **Create Worker** (p. ej. nombre `ebay-notify`).
 2. Borra el código de ejemplo y pega el contenido de [`worker.js`](./worker.js).
-3. Edita las 2 constantes marcadas:
-   - `FALLBACK_TOKEN` → tu verification token (64 caracteres; genera uno con `python3 -c "import secrets; print(secrets.token_hex(32))"`)
-   - `ENDPOINT` → la URL pública del Worker (p. ej. `https://ebay-notify.tu-subdominio.workers.dev`), **sin barra final**
-4. (Recomendado) **Settings → Variables and Secrets** → añade el secreto `VERIFY_TOKEN` con el token — así no queda visible en el código.
+3. Edita `wrangler.toml` → cambia `PUBLIC_ENDPOINT` por la URL pública del Worker (p. ej. `https://ebay-notify.tu-subdominio.workers.dev`), **sin barra final**.
+4. **Settings → Variables and Secrets** del Worker → añade:
+   - `VERIFY_TOKEN` (**Encrypt/Secret**) → tu verification token de 64 caracteres (genera uno con `python3 -c "import secrets; print(secrets.token_hex(32))"`)
+   - `PUBLIC_ENDPOINT` (**Text/Plain**) → la misma URL del paso 3 (el worker la usa para el hash)
 5. **Deploy**.
 
 ## Verificación manual
